@@ -1,0 +1,3 @@
+pika
+python-telegram-bot>=20,<23
+requests

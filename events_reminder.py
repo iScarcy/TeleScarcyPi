@@ -11,7 +11,7 @@ import argparse
 
 def reminder(event_type, event_date, log):
     print(event_date)
-    url = "http://scarcypi:3002/api/eventi/"+ event_type + "/" + event_date
+    url = "http://localhost:3002/api/eventi/"+ event_type + "/" + event_date
     print(url)
     print(event_type)
     data = requests.get(url).json()
@@ -26,17 +26,15 @@ def reminder(event_type, event_date, log):
     # Iterate through the JSON array
     for item in data:
         msg = ""
-        item_date_obj = date.fromisoformat(item["data"])
                 
-        match(event_type):
-            case "today":
-                msg =  "Evento di oggi: " + item["type"] + " di " + item["description"] 
-            case "data":
-                msg =  "Evento del " + item["data"][5:10] + ": " + item["type"] + " di " +  item["description"] 
-            case "month":
-                msg =  "Evento del " + item["data"][5:10] + ": " + item["type"] + " di " +  item["description"] 
-            case _:
-                msg = "Evento del " + item["data"][5:10] + ": " + item["type"] + " di " +  item["description"] 
+        if(event_type == "today"):
+            if(item["eventType"] <= 2):
+                msg =  "Evento di oggi: " + item["description"] 
+            else:    
+                msg =  "Evento di oggi: " + item["dateEvent"] + ", " + item["description"] 
+        else:
+            msg =  "Evento del " + item["dateEvent"] + ", " +  item["description"] 
+            
         TeleP(msg)
         logger.info(msg)
 
