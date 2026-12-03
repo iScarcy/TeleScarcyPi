@@ -2,16 +2,22 @@
 from tele import TeleP
 from datetime import date
 from datetime import datetime
+from pathlib import Path
+import json
 import logging
 import requests
-import json
-import configparser
-import sys
 import argparse
 
-def reminder(event_type, event_date, log):
+def reminder(event_type, event_date, log, baseUrlEvents):
     print(event_date)
-    url = "http://localhost:3002/api/eventi/"+ event_type + "/" + event_date
+
+    if baseUrlEvents is None or (
+        isinstance(baseUrlEvents, str) and not baseUrlEvents.strip()
+    ):
+        raise ValueError("baseUrlEvents cannot be null or empty")
+
+    base_url = baseUrlEvents.rstrip("/")
+    url = base_url + "/" + event_type + "/" + event_date
     print(url)
     print(event_type)
     data = requests.get(url).json()
@@ -36,11 +42,18 @@ def reminder(event_type, event_date, log):
             msg =  "Evento del " + item["dateEvent"] + ", " +  item["description"] 
             
         TeleP(msg)
-        logger.info(msg)
+        log.info(msg)
 
-    logger.info("*** Events reminder, END ***")
+    log.info("*** Events reminder, END ***")
 
 if __name__ == "__main__":
+
+    config_path = Path(__file__).resolve().parent / "appsettings.json"
+    with config_path.open("r", encoding="utf-8") as config_file:
+        config = json.load(config_file)
+
+    baseUrl=config["BaseUrlEvents"]
+    
     parser = argparse.ArgumentParser(description="Reminder eventi")
     parser.add_argument("-type", "--type", dest="event_type", default="today",
                         help="Tipo di ricerca (es: today)")
@@ -57,4 +70,4 @@ if __name__ == "__main__":
     logger.setLevel(logging.INFO)
     logger.info("*** Events reminder, START ***")
     
-    reminder(event_type=args.event_type, event_date=args.event_date, log= logger)
+    reminder(event_type=args.event_type, event_date=args.event_date, log= logger, baseUrlEvents=baseUrl)

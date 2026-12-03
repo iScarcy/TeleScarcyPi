@@ -1,14 +1,15 @@
 import asyncio
 import telegram
-import configparser
+import json
+from pathlib import Path
 
 
-config = configparser.ConfigParser()
-config.sections()
-config.read('configs.ini')
+config_path = Path(__file__).resolve().parent / "appsettings.json"
+with config_path.open("r", encoding="utf-8") as config_file:
+    config = json.load(config_file)
 # Channel ID Sample: -1001829542722
-TOKEN   = config['TELEGRAM']['TelegramAccessTocken']
-chat_id = config['TELEGRAM']['TelegramChatId']
+TOKEN = config["Telegram"]["TelegramAccessTocken"]
+chat_id = config["Telegram"]["TelegramChatId"]
 
 bot = telegram.Bot(token=TOKEN)
 
